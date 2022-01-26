@@ -15,7 +15,9 @@ class PluginApp(PluginConfig):
     class PretixPluginMeta:
         name = gettext_lazy("nets Easy Payments")
         author = "Martin Gross"
-        description = gettext_lazy("Accept payments through the nets (formerly DIBS) Easy payment gateway")
+        description = gettext_lazy(
+            "Accept payments through the nets (formerly DIBS) Easy payment gateway"
+        )
         visible = True
         version = __version__
         category = "PAYMENT"

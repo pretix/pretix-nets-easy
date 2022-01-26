@@ -18,35 +18,52 @@ def register_payment_provider(sender, **kwargs):
 
 @receiver(signal=logentry_display, dispatch_uid="payment_nets_easy_logentry_display")
 def logentry_display(sender, logentry, **kwargs):
-    if not logentry.action_type.startswith('pretix_nets_easy.event'):
+    if not logentry.action_type.startswith("pretix_nets_easy.event"):
         return
 
-    d = logentry.parsed_data.get('data', {})
-    t = d.get('event') or '?'
-    return _('Nets Easy reported an event: {}.'.format(t))
+    d = logentry.parsed_data.get("data", {})
+    t = d.get("event") or "?"
+    return _("Nets Easy reported an event: {}.".format(t))
 
 
 @receiver(signal=process_response, dispatch_uid="payment_nets_easy_process_response")
-def signal_process_response(sender, request: HttpRequest, response: HttpResponse, **kwargs):
+def signal_process_response(
+    sender, request: HttpRequest, response: HttpResponse, **kwargs
+):
     provider = NetsEasy(sender)
     url = resolve(request.path_info)
 
-    if provider.settings.get('_enabled', as_type=bool) and "pay" in url.url_name:
-        if 'Content-Security-Policy' in response:
-            h = _parse_csp(response['Content-Security-Policy'])
+    if provider.settings.get("_enabled", as_type=bool) and "pay" in url.url_name:
+        if "Content-Security-Policy" in response:
+            h = _parse_csp(response["Content-Security-Policy"])
         else:
             h = {}
 
         csps = {
-
-            'script-src': ['https://{}checkout.dibspayment.eu/'.format('test.' if sender.testmode else '')],
-            'style-src': ['https://{}checkout.dibspayment.eu/'.format('test.' if sender.testmode else '')],
-            'connect-src': ['https://{}checkout.dibspayment.eu/'.format('test.' if sender.testmode else '')],
-            'frame-src': ['https://{}checkout.dibspayment.eu/'.format('test.' if sender.testmode else '')],
+            "script-src": [
+                "https://{}checkout.dibspayment.eu/".format(
+                    "test." if sender.testmode else ""
+                )
+            ],
+            "style-src": [
+                "https://{}checkout.dibspayment.eu/".format(
+                    "test." if sender.testmode else ""
+                )
+            ],
+            "connect-src": [
+                "https://{}checkout.dibspayment.eu/".format(
+                    "test." if sender.testmode else ""
+                )
+            ],
+            "frame-src": [
+                "https://{}checkout.dibspayment.eu/".format(
+                    "test." if sender.testmode else ""
+                )
+            ],
         }
 
         _merge_csp(h, csps)
 
         if h:
-            response['Content-Security-Policy'] = _render_csp(h)
+            response["Content-Security-Policy"] = _render_csp(h)
     return response

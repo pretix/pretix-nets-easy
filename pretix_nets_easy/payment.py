@@ -27,8 +27,8 @@ logger = logging.getLogger(__name__)
 
 
 class NetsEasy(BasePaymentProvider):
-    identifier = 'nets_easy'
-    verbose_name = _('nets Easy')
+    identifier = "nets_easy"
+    verbose_name = _("nets Easy")
     client = None
     endpoint = None
 
@@ -36,85 +36,103 @@ class NetsEasy(BasePaymentProvider):
     def settings_form_fields(self):
         d = OrderedDict(
             [
-                ('public_name', I18nFormField(
-                    label=_('Payment method name'),
-                    initial=_('Credit Card, Invoice, Digital Wallets'),
-                    widget=I18nTextInput,
-                    help_text=_(
-                        'Since pretix cannot deduce the available payment methods on the hosted Payment Page, it '
-                        'cannot display a choice of allowed payment methods to the customer. You will need to name '
-                        'choice of this payment method to your liking. You could for example provide a list of all '
-                        'allowed payment methods like "Credit Card, Invoice".')
-                )),
-                ('terms_url', URLField(
-                    label=_('Terms & Conditions URL'),
-                    help_text=_('Link to your shops terms and conditions, as required by your payment processor.')
-                )),
-                ('test_secret_key',
-                 SecretKeySettingsField(
-                     label=_('Test Secret Key'),
-                     required=False,
-                     validators=(
-                         NetsEasyKeyValidator('test-secret-key-'),
-                     ),
-                 )),
-                ('test_checkout_key',
-                 SecretKeySettingsField(
-                     label=_('Test Checkout Key'),
-                     required=False,
-                     validators=(
-                         NetsEasyKeyValidator('test-checkout-key-'),
-                     ),
-                 )),
-                ('live_secret_key',
-                 SecretKeySettingsField(
-                     label=_('Live Secret Key'),
-                     required=False,
-                     validators=(
-                         NetsEasyKeyValidator('live-secret-key-'),
-                     ),
-                 )),
-                ('live_checkout_key',
-                 SecretKeySettingsField(
-                     label=_('Live Checkout Key'),
-                     required=False,
-                     validators=(
-                         NetsEasyKeyValidator('live-checkout-key-'),
-                     ),
-                 )),
-
-            ] + list(super().settings_form_fields.items())
+                (
+                    "public_name",
+                    I18nFormField(
+                        label=_("Payment method name"),
+                        initial=_("Credit Card, Invoice, Digital Wallets"),
+                        widget=I18nTextInput,
+                        help_text=_(
+                            "Since pretix cannot deduce the available payment methods on the hosted Payment Page, it "
+                            "cannot display a choice of allowed payment methods to the customer. You will need to name "
+                            "choice of this payment method to your liking. You could for example provide a list of all "
+                            'allowed payment methods like "Credit Card, Invoice".'
+                        ),
+                    ),
+                ),
+                (
+                    "terms_url",
+                    URLField(
+                        label=_("Terms & Conditions URL"),
+                        help_text=_(
+                            "Link to your shops terms and conditions, as required by your payment processor."
+                        ),
+                    ),
+                ),
+                (
+                    "test_secret_key",
+                    SecretKeySettingsField(
+                        label=_("Test Secret Key"),
+                        required=False,
+                        validators=(NetsEasyKeyValidator("test-secret-key-"),),
+                    ),
+                ),
+                (
+                    "test_checkout_key",
+                    SecretKeySettingsField(
+                        label=_("Test Checkout Key"),
+                        required=False,
+                        validators=(NetsEasyKeyValidator("test-checkout-key-"),),
+                    ),
+                ),
+                (
+                    "live_secret_key",
+                    SecretKeySettingsField(
+                        label=_("Live Secret Key"),
+                        required=False,
+                        validators=(NetsEasyKeyValidator("live-secret-key-"),),
+                    ),
+                ),
+                (
+                    "live_checkout_key",
+                    SecretKeySettingsField(
+                        label=_("Live Checkout Key"),
+                        required=False,
+                        validators=(NetsEasyKeyValidator("live-checkout-key-"),),
+                    ),
+                ),
+            ]
+            + list(super().settings_form_fields.items())
         )
 
-        d.move_to_end('_enabled', last=False)
+        d.move_to_end("_enabled", last=False)
         return d
 
     def _init_api(self, testmode):
         if not self.client:
             s = requests.Session()
             s.headers = {
-                'Authorization': self.settings.test_secret_key if testmode else self.settings.live_secret_key,
-                'CommercePlatformTag': 'pretix-nets-easy/{}'.format(__version__)
+                "Authorization": self.settings.test_secret_key
+                if testmode
+                else self.settings.live_secret_key,
+                "CommercePlatformTag": "pretix-nets-easy/{}".format(__version__),
             }
 
             self.client = s
-            self.endpoint = 'https://{}api.dibspayment.eu'.format('test.' if testmode else '')
+            self.endpoint = "https://{}api.dibspayment.eu".format(
+                "test." if testmode else ""
+            )
 
     @property
     def public_name(self):
-        return str(self.settings.get('public_name', as_type=LazyI18nString) or _('Credit Card, Invoice, Digital Wallets'))
+        return str(
+            self.settings.get("public_name", as_type=LazyI18nString)
+            or _("Credit Card, Invoice, Digital Wallets")
+        )
 
     @property
     def test_mode_message(self):
         if self.settings.test_secret_key and self.settings.test_checkout_key:
             return mark_safe(
-                _('The nets Easy plugin is operating in test mode. You can use one of <a {cardargs}>many test '
-                  'cards</a> or <a {invoiceargs}>invoice test addresses</a> to perform a transaction. No money will '
-                  'actually be transferred.').format(
+                _(
+                    "The nets Easy plugin is operating in test mode. You can use one of <a {cardargs}>many test "
+                    "cards</a> or <a {invoiceargs}>invoice test addresses</a> to perform a transaction. No money will "
+                    "actually be transferred."
+                ).format(
                     cardargs='href="https://nets-devs.isotop.se/nets-easy/en-EU/docs/test-card-processing/" '
-                             'target="_blank"',
+                    'target="_blank"',
                     invoiceargs='href="https://nets-devs.isotop.se/nets-easy/en-EU/docs/test-invoice-processing/" '
-                                'target="_blank"'
+                    'target="_blank"',
                 )
             )
         return None
@@ -129,9 +147,13 @@ class NetsEasy(BasePaymentProvider):
         global_allowed = super().is_allowed(request, total)
 
         if request.event.testmode:
-            local_allowed = self.settings.test_secret_key and self.settings.test_checkout_key
+            local_allowed = (
+                self.settings.test_secret_key and self.settings.test_checkout_key
+            )
         else:
-            local_allowed = self.settings.live_secret_key and self.settings.live_checkout_key
+            local_allowed = (
+                self.settings.live_secret_key and self.settings.live_checkout_key
+            )
 
         return global_allowed and local_allowed
 
@@ -139,38 +161,47 @@ class NetsEasy(BasePaymentProvider):
         return True
 
     def payment_form_render(self, request, total):
-        template = get_template('pretix_nets_easy/checkout_payment_form.html')
-        ctx = {'request': request}
+        template = get_template("pretix_nets_easy/checkout_payment_form.html")
+        ctx = {"request": request}
         return template.render(ctx)
 
     def checkout_confirm_render(self, request, order: Order = None):
-        template = get_template('pretix_nets_easy/checkout_payment_confirm.html')
-        ctx = {'request': request, 'event': self.event, 'settings': self.settings, 'provider': self}
+        template = get_template("pretix_nets_easy/checkout_payment_confirm.html")
+        ctx = {
+            "request": request,
+            "event": self.event,
+            "settings": self.settings,
+            "provider": self,
+        }
         return template.render(ctx)
 
     def execute_payment(self, request: HttpRequest, payment: OrderPayment):
         self._create_payment(request, payment)
 
-        return eventreverse(self.event, 'plugins:pretix_nets_easy:pay', kwargs={
-            'order': payment.order.code,
-            'payment': payment.pk,
-            'hash': hashlib.sha1(payment.order.secret.lower().encode()).hexdigest(),
-        })
+        return eventreverse(
+            self.event,
+            "plugins:pretix_nets_easy:pay",
+            kwargs={
+                "order": payment.order.code,
+                "payment": payment.pk,
+                "hash": hashlib.sha1(payment.order.secret.lower().encode()).hexdigest(),
+            },
+        )
 
     def execute_refund(self, refund: OrderRefund):
         self._refund_payment(refund)
 
     def payment_control_render(self, request: HttpRequest, payment: OrderPayment):
-        template = get_template('pretix_nets_easy/control.html')
+        template = get_template("pretix_nets_easy/control.html")
         ctx = {
-            'payment_info': payment.info_data,
+            "payment_info": payment.info_data,
         }
         return template.render(ctx)
 
     def refund_control_render(self, request: HttpRequest, refund: OrderRefund):
-        template = get_template('pretix_nets_easy/control.html')
+        template = get_template("pretix_nets_easy/control.html")
         ctx = {
-            'payment_info': refund.info_data,
+            "payment_info": refund.info_data,
         }
         return template.render(ctx)
 
@@ -187,8 +218,11 @@ class NetsEasy(BasePaymentProvider):
 
     def _create_payment(self, request: HttpRequest, payment: OrderPayment):
         webhook_events = [
-            'payment.created', 'payment.reservation.created.v2', 'payment.checkout.completed',
-            'payment.charge.created.v2', 'payment.charge.failed',
+            "payment.created",
+            "payment.reservation.created.v2",
+            "payment.checkout.completed",
+            "payment.charge.created.v2",
+            "payment.charge.failed",
             # The following events are valid events, but we don't need them delivered async.
             # 'payment.refund.initiated.v2', 'payment.refund.failed', 'payment.refund.completed',
             # 'payment.cancel.created', 'payment.cancel.failed'
@@ -211,17 +245,21 @@ class NetsEasy(BasePaymentProvider):
                 "reference": "Order {}".format(payment.order.full_code),
             },
             "checkout": {
-                "url": build_absolute_uri(request.event, 'plugins:pretix_nets_easy:pay', kwargs={
-                    'order': payment.order.code,
-                    'payment': payment.pk,
-                    'hash': hashlib.sha1(payment.order.secret.lower().encode()).hexdigest(),
-                }),
+                "url": build_absolute_uri(
+                    request.event,
+                    "plugins:pretix_nets_easy:pay",
+                    kwargs={
+                        "order": payment.order.code,
+                        "payment": payment.pk,
+                        "hash": hashlib.sha1(
+                            payment.order.secret.lower().encode()
+                        ).hexdigest(),
+                    },
+                ),
                 "integrationType": "EmbeddedCheckout",
                 "consumer": {},
                 "termsUrl": self.settings.terms_url,
-                "consumerType": {
-                    "supportedTypes": ["B2C", "B2B"]
-                },
+                "consumerType": {"supportedTypes": ["B2C", "B2B"]},
                 "charge": False,
                 "publicDevice": True,
                 "merchantHandlesConsumerData": True,
@@ -230,44 +268,47 @@ class NetsEasy(BasePaymentProvider):
                         "showMerchantName": False,
                         "showOrderSummary": False,
                     },
-                    "textOptions": {
-                        "completePaymentButtonText": "pay"
-                    }
-                }
+                    "textOptions": {"completePaymentButtonText": "pay"},
+                },
             },
             "notifications": {
                 "webhooks": [
                     {
                         "eventName": eventname,
-                        "url": build_absolute_uri(request.event, 'plugins:pretix_nets_easy:notify', kwargs={
-                            'order': payment.order.code,
-                            'payment': payment.pk,
-                            'hash': hashlib.sha1(payment.order.secret.lower().encode()).hexdigest(),
-                        })
-                    } for eventname in webhook_events
+                        "url": build_absolute_uri(
+                            request.event,
+                            "plugins:pretix_nets_easy:notify",
+                            kwargs={
+                                "order": payment.order.code,
+                                "payment": payment.pk,
+                                "hash": hashlib.sha1(
+                                    payment.order.secret.lower().encode()
+                                ).hexdigest(),
+                            },
+                        ),
+                    }
+                    for eventname in webhook_events
                 ]
             },
         }
 
         try:
             self._init_api(request.event.testmode)
-            req = self.client.post(
-                '{}/v1/payments'.format(self.endpoint),
-                json=payload
-            )
+            req = self.client.post("{}/v1/payments".format(self.endpoint), json=payload)
             req.raise_for_status()
         except HTTPError:
             try:
                 d = req.json()
             except JSONDecodeError:
-                d = {
-                    'error': True,
-                    'detail': req.text
-                }
+                d = {"error": True, "detail": req.text}
             payment.fail(info=d)
-            logger.exception('nets Easy error: %s' % req.text)
-            raise PaymentException(_('We had trouble communicating with the payment service. Please try again and get '
-                                     'in touch with us if this problem persists.'))
+            logger.exception("nets Easy error: %s" % req.text)
+            raise PaymentException(
+                _(
+                    "We had trouble communicating with the payment service. Please try again and get "
+                    "in touch with us if this problem persists."
+                )
+            )
         else:
             data = req.json()
             payment.info = json.dumps(data)
@@ -277,31 +318,33 @@ class NetsEasy(BasePaymentProvider):
             # We get the payment again, just so we have the most possible data available to us in the info_data.
             self._get_payment(payment)
 
-        return data['paymentId']
+        return data["paymentId"]
 
     def _get_payment(self, payment: OrderPayment):
         self._init_api(payment.order.event.testmode)
-        payment_id = payment.info_data['payment']['paymentId'] if 'payment' in payment.info_data else payment.info_data['paymentId']
+        payment_id = (
+            payment.info_data["payment"]["paymentId"]
+            if "payment" in payment.info_data
+            else payment.info_data["paymentId"]
+        )
 
         try:
             self._init_api(payment.order.event.testmode)
-            req = self.client.get('{}/v1/payments/{}'.format(
-                self.endpoint,
-                payment_id
-            ))
+            req = self.client.get("{}/v1/payments/{}".format(self.endpoint, payment_id))
             req.raise_for_status()
         except HTTPError:
             try:
                 d = req.json()
             except JSONDecodeError:
-                d = {
-                    'error': True,
-                    'detail': req.text
-                }
+                d = {"error": True, "detail": req.text}
             payment.fail(info=d)
-            logger.exception('nets Easy error: %s' % req.text)
-            raise PaymentException(_('We had trouble communicating with the payment service. Please try again and get '
-                                     'in touch with us if this problem persists.'))
+            logger.exception("nets Easy error: %s" % req.text)
+            raise PaymentException(
+                _(
+                    "We had trouble communicating with the payment service. Please try again and get "
+                    "in touch with us if this problem persists."
+                )
+            )
         else:
             data = req.json()
             payment.info = json.dumps(data)
@@ -311,7 +354,11 @@ class NetsEasy(BasePaymentProvider):
 
     def _charge_payment(self, payment: OrderPayment):
         self._init_api(payment.order.event.testmode)
-        payment_id = payment.info_data['payment']['paymentId'] if 'payment' in payment.info_data else payment.info_data['paymentId']
+        payment_id = (
+            payment.info_data["payment"]["paymentId"]
+            if "payment" in payment.info_data
+            else payment.info_data["paymentId"]
+        )
 
         payload = {
             "amount": self._get_amount(payment),
@@ -320,20 +367,21 @@ class NetsEasy(BasePaymentProvider):
         try:
             self._init_api(payment.order.event.testmode)
             req = self.client.post(
-                '{}/v1/payments/{}/charges'.format(
-                    self.endpoint,
-                    payment_id
-                ),
-                json=payload
+                "{}/v1/payments/{}/charges".format(self.endpoint, payment_id),
+                json=payload,
             )
             req.raise_for_status()
         except HTTPError:
-            logger.exception('nets Easy error: %s' % req.text)
-            raise PaymentException(_('We had trouble communicating with the payment service. Please try again and get '
-                                     'in touch with us if this problem persists.'))
+            logger.exception("nets Easy error: %s" % req.text)
+            raise PaymentException(
+                _(
+                    "We had trouble communicating with the payment service. Please try again and get "
+                    "in touch with us if this problem persists."
+                )
+            )
         else:
             data = req.json()
-            if 'chargeId' in data:
+            if "chargeId" in data:
                 payment.confirm()
 
                 # We get the payment again, just so we have the most possible data available to us in the info_data.
@@ -347,30 +395,34 @@ class NetsEasy(BasePaymentProvider):
         payload = {
             "amount": self._get_amount(refund),
             "orderItems": [
-                refund.payment.info_data['payment']['charges'][0]['orderItems'][0]
+                refund.payment.info_data["payment"]["charges"][0]["orderItems"][0]
             ],
         }
-        payload['orderItems'][0]['unitPrice'] = self._get_amount(refund)
-        payload['orderItems'][0]['grossTotalAmount'] = self._get_amount(refund)
-        payload['orderItems'][0]['netTotalAmount'] = self._get_amount(refund)
+        payload["orderItems"][0]["unitPrice"] = self._get_amount(refund)
+        payload["orderItems"][0]["grossTotalAmount"] = self._get_amount(refund)
+        payload["orderItems"][0]["netTotalAmount"] = self._get_amount(refund)
 
         try:
             self._init_api(refund.order.event.testmode)
             req = self.client.post(
-                '{}/v1/charges/{}/refunds'.format(
+                "{}/v1/charges/{}/refunds".format(
                     self.endpoint,
-                    refund.payment.info_data['payment']['charges'][0]['chargeId']
+                    refund.payment.info_data["payment"]["charges"][0]["chargeId"],
                 ),
-                json=payload
+                json=payload,
             )
             req.raise_for_status()
         except HTTPError:
-            logger.exception('nets Easy error: %s' % req.text)
-            raise PaymentException(_('We had trouble communicating with the payment service. Please try again and get '
-                                     'in touch with us if this problem persists.'))
+            logger.exception("nets Easy error: %s" % req.text)
+            raise PaymentException(
+                _(
+                    "We had trouble communicating with the payment service. Please try again and get "
+                    "in touch with us if this problem persists."
+                )
+            )
         else:
             data = req.json()
-            if 'refundId' in data:
+            if "refundId" in data:
                 refund.done()
                 refund.info = json.dumps(data)
                 refund.save()
