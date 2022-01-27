@@ -8,7 +8,7 @@ from django.forms import URLField
 from django.http import HttpRequest
 from django.template.loader import get_template
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from i18nfield.forms import I18nFormField, I18nTextInput
 from i18nfield.strings import LazyI18nString
 from json import JSONDecodeError
@@ -40,7 +40,7 @@ class NetsEasy(BasePaymentProvider):
                     "public_name",
                     I18nFormField(
                         label=_("Payment method name"),
-                        initial=_("Credit Card, Invoice, Digital Wallets"),
+                        initial=LazyI18nString.from_gettext(gettext_noop("Credit Card, Invoice, Digital Wallets")),
                         widget=I18nTextInput,
                         help_text=_(
                             "Since pretix cannot deduce the available payment methods on the hosted Payment Page, it "
