@@ -3,7 +3,6 @@ from django.http import HttpRequest, HttpResponse
 from django.urls import resolve
 from django.utils.translation import gettext_lazy as _, gettext_noop  # NoQA
 from i18nfield.strings import LazyI18nString
-
 from pretix.base.middleware import _merge_csp, _parse_csp, _render_csp
 from pretix.base.settings import settings_hierarkey
 from pretix.base.signals import logentry_display, register_payment_providers
@@ -72,6 +71,8 @@ def signal_process_response(
     return response
 
 
-settings_hierarkey.add_default('payment_nets_easy_public_name', LazyI18nString.from_gettext(gettext_noop(
-    "Credit Card, Invoice, Digital Wallets"
-)), LazyI18nString)
+settings_hierarkey.add_default(
+    "payment_nets_easy_public_name",
+    LazyI18nString.from_gettext(gettext_noop("Credit Card, Invoice, Digital Wallets")),
+    LazyI18nString,
+)
