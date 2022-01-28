@@ -22,7 +22,8 @@
                 {% endblocktrans %}
             </h3>
         </div>
-        <div class="panel-body" id="paymentcontainer">
+        <div class="panel-body">
+            <div id="paymentcontainer">
             <form action="" method="post" class="form-horizontal" enctype="multipart/form-data">
                 {% csrf_token %}
                 <noscript>
@@ -37,6 +38,7 @@
                     </div>
                 {% endif %}
             </form>
+            </div>
         </div>
     </div>
     <div class="row checkout-button-row">
