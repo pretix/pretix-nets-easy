@@ -24,20 +24,20 @@
         </div>
         <div class="panel-body">
             <div id="paymentcontainer">
-            <form action="" method="post" class="form-horizontal" enctype="multipart/form-data">
-                {% csrf_token %}
-                <noscript>
-                    <div class="alert alert-warning">
-                        {% trans "Please turn on JavaScript." %}
-                    </div>
-                </noscript>
-                <p>{% trans "Please use the button/form below to complete your payment." %}</p>
-                {% if request.event.testmode %}
-                    <div class="alert alert-info">
-                        <p>{{ payment.payment_provider.test_mode_message }}</p>
-                    </div>
-                {% endif %}
-            </form>
+                <form action="" method="post" class="form-horizontal" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <noscript>
+                        <div class="alert alert-warning">
+                            {% trans "Please turn on JavaScript." %}
+                        </div>
+                    </noscript>
+                    <p>{% trans "Please use the button/form below to complete your payment." %}</p>
+                    {% if request.event.testmode %}
+                        <div class="alert alert-info">
+                            <p>{{ payment.payment_provider.test_mode_message }}</p>
+                        </div>
+                    {% endif %}
+                </form>
             </div>
         </div>
     </div>
