@@ -351,7 +351,6 @@ class NetsEasy(BasePaymentProvider):
         return data
 
     def _charge_payment(self, payment: OrderPayment):
-        self._init_api(payment.order.event.testmode)
         payment_id = (
             payment.info_data["payment"]["paymentId"]
             if "payment" in payment.info_data
@@ -386,8 +385,6 @@ class NetsEasy(BasePaymentProvider):
                 self._get_payment(payment)
 
     def _refund_payment(self, refund: OrderRefund):
-        self._init_api(refund.order.event.testmode)
-
         # Partial refunds need to also update pass which items are being refunded. Since we only pass a single big
         # "meta-item", we have to monkeypatch it to reflect the refunded amount.
         payload = {
