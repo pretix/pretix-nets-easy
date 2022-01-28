@@ -320,7 +320,6 @@ class NetsEasy(BasePaymentProvider):
         return data["paymentId"]
 
     def _get_payment(self, payment: OrderPayment):
-        self._init_api(payment.order.event.testmode)
         payment_id = (
             payment.info_data["payment"]["paymentId"]
             if "payment" in payment.info_data
