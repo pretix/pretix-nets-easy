@@ -8,7 +8,7 @@ from django.forms import URLField
 from django.http import HttpRequest
 from django.template.loader import get_template
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext_lazy as _, gettext_noop
+from django.utils.translation import gettext_lazy as _
 from i18nfield.forms import I18nFormField, I18nTextInput
 from i18nfield.strings import LazyI18nString
 from json import JSONDecodeError
@@ -285,6 +285,9 @@ class NetsEasy(BasePaymentProvider):
                                 ).hexdigest(),
                             },
                         ),
+                        # We actually don't care about the authorization since we only take incoming notifications
+                        # as a trigger to lookup the transaction using verified sources.
+                        "authorization": "wedontcarebutyouforceustoputsomethinghere"
                     }
                     for eventname in webhook_events
                 ]

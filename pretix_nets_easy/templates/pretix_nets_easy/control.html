@@ -26,4 +26,10 @@
             <dt>{% trans "Payment Method" %}</dt>
             <dd>{{ payment_info.payment.paymentDetails.paymentMethod }}</dd>
         {% endif %}
+        {% if "maskedPan" in payment_info.payment.paymentDetails.cardDetails %}
+            <dt>{% trans "Payment Card" %}</dt>
+            <dd>{{ payment_info.payment.paymentDetails.cardDetails.maskedPan }}</dd>
+            <dt>{% trans "Expiry" %}</dt>
+            <dd>{{ payment_info.payment.paymentDetails.cardDetails.expiryDate }}</dd>
+        {% endif %}
 {% endif %}
