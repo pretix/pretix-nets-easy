@@ -1,10 +1,12 @@
 import hashlib
+import json
 from django.contrib import messages
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.clickjacking import xframe_options_exempt
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 from functools import cached_property
 from pretix.base.models import Order, OrderPayment
@@ -82,15 +84,15 @@ class PayView(NetsEasyOrderView, TemplateView):
         res = self.pprov._get_payment(self.payment)
         summary = res["payment"]["summary"]
 
-        if "reservedAmount" in summary and summary[
+        if "chargedAmount" in summary and summary[
+            "chargedAmount"
+        ] == self.pprov._get_amount(self.payment):
+            return self._redirect_to_order()
+        elif "reservedAmount" in summary and summary[
             "reservedAmount"
         ] == self.pprov._get_amount(self.payment):
             self.pprov._charge_payment(self.payment)
             self.order.refresh_from_db()
-            return self._redirect_to_order()
-        elif "chargedAmount" in summary and summary[
-            "chargedAmount"
-        ] == self.pprov._get_amount(self.payment):
             return self._redirect_to_order()
         else:
             messages.error(
@@ -127,7 +129,7 @@ class PayView(NetsEasyOrderView, TemplateView):
         return ctx
 
 
-@method_decorator(xframe_options_exempt, "dispatch")
+@method_decorator(csrf_exempt, "dispatch")
 class NotifyView(NetsEasyOrderView, TemplateView):
     template_name = ""
 
@@ -147,13 +149,15 @@ class NotifyView(NetsEasyOrderView, TemplateView):
             # 'payment.cancel.created', 'payment.cancel.failed'
         ]
 
-        if request.POST.get("event", None) in webhook_events:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+
+        if body.get("event", None) in webhook_events:
             self.order.log_action(
                 "pretix_nets_easy.event",
                 data={
                     "local_id": self.payment.local_id,
                     "provider": self.payment.provider,
-                    "data": request.POST.dict(),
+                    "data": body,
                 },
             )
 
@@ -164,21 +168,21 @@ class NotifyView(NetsEasyOrderView, TemplateView):
                 summary = self.payment.info_data["payment"]["summary"]
 
                 # The customer has completed the checkout and we can charge them now
-                if request.POST.get("event", None) in ["payment.checkout.completed"]:
+                if body.get("event") in ["payment.checkout.completed"]:
                     if "reservedAmount" in summary and summary[
                         "reservedAmount"
                     ] == self.pprov._get_amount(self.payment):
                         self.pprov._charge_payment(self.payment)
 
                 # The customers charge has been processed successfully
-                elif request.POST.get("event", None) in ["payment.charge.created.v2"]:
+                elif body.get("event") in ["payment.charge.created.v2"]:
                     if "chargedAmount" in summary and summary[
                         "chargedAmount"
                     ] == self.pprov._get_amount(self.payment):
                         self.payment.confirm()
 
                 # The customers charge has failed for some reason
-                elif request.POST.get("event", None) in ["payment.charge.failed"]:
+                elif body.get("event") in ["payment.charge.failed"]:
                     self.payment.fail()
 
-            return HttpResponse(status=200)
+        return HttpResponse(status=200)

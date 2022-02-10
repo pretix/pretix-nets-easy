@@ -206,11 +206,11 @@ class NetsEasy(BasePaymentProvider):
 
     def _amount_to_decimal(self, cents):
         places = settings.CURRENCY_PLACES.get(self.event.currency, 2)
-        return round_decimal(float(cents) / (10 ** places), self.event.currency)
+        return round_decimal(float(cents) / (10**places), self.event.currency)
 
     def _decimal_to_int(self, amount):
         places = settings.CURRENCY_PLACES.get(self.event.currency, 2)
-        return int(amount * 10 ** places)
+        return int(amount * 10**places)
 
     def _get_amount(self, payment):
         return self._decimal_to_int(payment.amount)
@@ -287,7 +287,7 @@ class NetsEasy(BasePaymentProvider):
                         ),
                         # We actually don't care about the authorization since we only take incoming notifications
                         # as a trigger to lookup the transaction using verified sources.
-                        "authorization": "wedontcarebutyouforceustoputsomethinghere"
+                        "authorization": "wedontcarebutyouforceustoputsomethinghere",
                     }
                     for eventname in webhook_events
                 ]
