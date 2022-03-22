@@ -18,6 +18,7 @@ class PluginApp(PluginConfig):
         description = gettext_lazy(
             "Accept payments through the nets (formerly DIBS) Easy payment gateway"
         )
+        picture = "pretix_nets_easy/logo.svg"
         visible = True
         version = __version__
         category = "PAYMENT"
