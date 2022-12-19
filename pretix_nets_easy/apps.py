@@ -8,6 +8,7 @@ except ImportError:
 
 
 class PluginApp(PluginConfig):
+    default = True
     name = "pretix_nets_easy"
     verbose_name = "nets Easy Payments"
 
