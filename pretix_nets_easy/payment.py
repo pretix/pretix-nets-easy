@@ -131,9 +131,9 @@ class NetsEasy(BasePaymentProvider):
                     "cards</a> or <a {invoiceargs}>invoice test addresses</a> to perform a transaction. No money will "
                     "actually be transferred."
                 ).format(
-                    cardargs='href="https://nets-devs.isotop.se/nets-easy/en-EU/docs/test-card-processing/" '
+                    cardargs='href="https://developers.nets.eu/nets-easy/en-EU/docs/test-card-processing/#build-sample-credit-cards" '
                     'target="_blank"',
-                    invoiceargs='href="https://nets-devs.isotop.se/nets-easy/en-EU/docs/test-invoice-processing/" '
+                    invoiceargs='href="https://developers.nets.eu/nets-easy/en-EU/docs/test-invoice-installment-processing/#build-sample-invoice-addresses" '
                     'target="_blank"',
                 )
             )
