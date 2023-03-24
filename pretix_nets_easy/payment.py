@@ -4,6 +4,8 @@ import logging
 import requests
 from collections import OrderedDict
 from decimal import Decimal
+
+from django.db import transaction
 from django.forms import URLField
 from django.http import HttpRequest
 from django.template.loader import get_template
@@ -17,6 +19,7 @@ from pretix.base.decimal import round_decimal
 from pretix.base.forms import SecretKeySettingsField
 from pretix.base.models import Order, OrderPayment, OrderRefund
 from pretix.base.payment import BasePaymentProvider, PaymentException
+from pretix.helpers import OF_SELF
 from pretix.multidomain.urlreverse import build_absolute_uri, eventreverse
 from requests import HTTPError
 
@@ -315,7 +318,7 @@ class NetsEasy(BasePaymentProvider):
             data = req.json()
             payment.info = json.dumps(data)
             payment.state = OrderPayment.PAYMENT_STATE_CREATED
-            payment.save()
+            payment.save(update_fields=['info', 'state'])
 
             # We get the payment again, just so we have the most possible data available to us in the info_data.
             self._get_payment(payment)
@@ -338,6 +341,7 @@ class NetsEasy(BasePaymentProvider):
                 d = req.json()
             except JSONDecodeError:
                 d = {"error": True, "detail": req.text}
+
             payment.fail(info=d)
             logger.exception("nets Easy error: %s" % req.text)
             raise PaymentException(
@@ -349,43 +353,46 @@ class NetsEasy(BasePaymentProvider):
         else:
             data = req.json()
             payment.info = json.dumps(data)
-            payment.save()
+            payment.save(update_fields=['info'])
 
         return data
 
     def _charge_payment(self, payment: OrderPayment):
-        payment_id = (
-            payment.info_data["payment"]["paymentId"]
-            if "payment" in payment.info_data
-            else payment.info_data["paymentId"]
-        )
+        with transaction.atomic():
+            OrderPayment.objects.select_for_update(of=OF_SELF).get(pk=payment.pk)
 
-        payload = {
-            "amount": self._get_amount(payment),
-        }
-
-        try:
-            self._init_api(payment.order.event.testmode)
-            req = self.client.post(
-                "{}/v1/payments/{}/charges".format(self.endpoint, payment_id),
-                json=payload,
+            payment_id = (
+                payment.info_data["payment"]["paymentId"]
+                if "payment" in payment.info_data
+                else payment.info_data["paymentId"]
             )
-            req.raise_for_status()
-        except HTTPError:
-            logger.exception("nets Easy error: %s" % req.text)
-            raise PaymentException(
-                _(
-                    "We had trouble communicating with the payment service. Please try again and get "
-                    "in touch with us if this problem persists."
+
+            payload = {
+                "amount": self._get_amount(payment),
+            }
+
+            try:
+                self._init_api(payment.order.event.testmode)
+                req = self.client.post(
+                    "{}/v1/payments/{}/charges".format(self.endpoint, payment_id),
+                    json=payload,
                 )
-            )
-        else:
-            data = req.json()
-            if "chargeId" in data:
-                payment.confirm()
+                req.raise_for_status()
+            except HTTPError:
+                logger.exception("nets Easy error: %s" % req.text)
+                raise PaymentException(
+                    _(
+                        "We had trouble communicating with the payment service. Please try again and get "
+                        "in touch with us if this problem persists."
+                    )
+                )
+            else:
+                data = req.json()
+                if "chargeId" in data:
+                    payment.confirm()
 
-                # We get the payment again, just so we have the most possible data available to us in the info_data.
-                self._get_payment(payment)
+                    # We get the payment again, just so we have the most possible data available to us in the info_data.
+                    self._get_payment(payment)
 
     def _refund_payment(self, refund: OrderRefund):
         # Partial refunds need to also update pass which items are being refunded. Since we only pass a single big
