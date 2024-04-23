@@ -10,14 +10,15 @@ except ImportError:
 class PluginApp(PluginConfig):
     default = True
     name = "pretix_nets_easy"
-    verbose_name = "nets Easy Payments"
+    verbose_name = "Nexi Nets Checkout"
 
     class PretixPluginMeta:
-        name = gettext_lazy("nets Easy Payments")
-        author = "Martin Gross"
+        name = gettext_lazy("Nexi Nets Checkout")
+        author = "pretix Team"
         description = gettext_lazy(
-            "Accept payments through the nets (formerly DIBS) Easy payment gateway"
+            "Accept payments through the Nexi Nets Checkout (formerly DIBS Easy payment gateway)"
         )
+        picture = "pretix_nets_easy/logo.svg"
         visible = True
         version = __version__
         category = "PAYMENT"
