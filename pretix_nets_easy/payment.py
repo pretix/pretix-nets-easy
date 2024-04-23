@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 class NetsEasy(BasePaymentProvider):
     identifier = "nets_easy"
-    verbose_name = _("nets Easy")
+    verbose_name = _("Nexi Nets Checkout")
     client = None
     endpoint = None
 
@@ -127,13 +127,13 @@ class NetsEasy(BasePaymentProvider):
         if self.settings.test_secret_key and self.settings.test_checkout_key:
             return mark_safe(
                 _(
-                    "The nets Easy plugin is operating in test mode. You can use one of <a {cardargs}>many test "
+                    "The Nexi Nets Checkout plugin is operating in test mode. You can use one of <a {cardargs}>many test "
                     "cards</a> or <a {invoiceargs}>invoice test addresses</a> to perform a transaction. No money will "
                     "actually be transferred."
                 ).format(
-                    cardargs='href="https://developers.nets.eu/nets-easy/en-EU/docs/test-card-processing/#build-sample-credit-cards" '
+                    cardargs='href="https://developer.nexigroup.com/nexi-checkout/en-EU/docs/test-card-processing/#build-sample-credit-cards" '
                     'target="_blank"',
-                    invoiceargs='href="https://developers.nets.eu/nets-easy/en-EU/docs/test-invoice-installment-processing/#build-sample-invoice-addresses" '
+                    invoiceargs='href="https://developer.nexigroup.com/nexi-checkout/en-EU/docs/test-invoice-installment-processing/#build-sample-invoice-nordic-addresses" '
                     'target="_blank"',
                 )
             )
