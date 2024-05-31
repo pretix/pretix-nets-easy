@@ -105,10 +105,10 @@ class PayView(NetsEasyOrderView, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx[
-            "checkouturl"
-        ] = "https://{}checkout.dibspayment.eu/v1/checkout.js?v=1".format(
-            "test." if self.request.event.testmode else ""
+        ctx["checkouturl"] = (
+            "https://{}checkout.dibspayment.eu/v1/checkout.js?v=1".format(
+                "test." if self.request.event.testmode else ""
+            )
         )
         ctx["order"] = self.order
         ctx["payment"] = self.payment

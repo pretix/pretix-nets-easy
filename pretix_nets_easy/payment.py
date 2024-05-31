@@ -4,7 +4,7 @@ import logging
 import requests
 from collections import OrderedDict
 from decimal import Decimal
-
+from django.conf import settings
 from django.db import transaction
 from django.forms import URLField
 from django.http import HttpRequest
@@ -14,7 +14,6 @@ from django.utils.translation import gettext_lazy as _
 from i18nfield.forms import I18nFormField, I18nTextInput
 from i18nfield.strings import LazyI18nString
 from json import JSONDecodeError
-from django.conf import settings
 from pretix.base.decimal import round_decimal
 from pretix.base.forms import SecretKeySettingsField
 from pretix.base.models import Order, OrderPayment, OrderRefund
@@ -104,9 +103,11 @@ class NetsEasy(BasePaymentProvider):
         if not self.client:
             s = requests.Session()
             s.headers = {
-                "Authorization": self.settings.test_secret_key
-                if testmode
-                else self.settings.live_secret_key,
+                "Authorization": (
+                    self.settings.test_secret_key
+                    if testmode
+                    else self.settings.live_secret_key
+                ),
                 "CommercePlatformTag": "pretix-nets-easy/{}".format(__version__),
             }
 
@@ -133,7 +134,8 @@ class NetsEasy(BasePaymentProvider):
                 ).format(
                     cardargs='href="https://developer.nexigroup.com/nexi-checkout/en-EU/docs/test-card-processing/#build-sample-credit-cards" '
                     'target="_blank"',
-                    invoiceargs='href="https://developer.nexigroup.com/nexi-checkout/en-EU/docs/test-invoice-installment-processing/#build-sample-invoice-nordic-addresses" '
+                    invoiceargs='href="https://developer.nexigroup.com/nexi-checkout/en-EU/docs/'
+                    'test-invoice-installment-processing/#build-sample-invoice-nordic-addresses" '
                     'target="_blank"',
                 )
             )
@@ -318,7 +320,7 @@ class NetsEasy(BasePaymentProvider):
             data = req.json()
             payment.info = json.dumps(data)
             payment.state = OrderPayment.PAYMENT_STATE_CREATED
-            payment.save(update_fields=['info', 'state'])
+            payment.save(update_fields=["info", "state"])
 
             # We get the payment again, just so we have the most possible data available to us in the info_data.
             self._get_payment(payment)
@@ -353,7 +355,7 @@ class NetsEasy(BasePaymentProvider):
         else:
             data = req.json()
             payment.info = json.dumps(data)
-            payment.save(update_fields=['info'])
+            payment.save(update_fields=["info"])
 
         return data
 
