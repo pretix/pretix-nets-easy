@@ -128,6 +128,10 @@ class PayView(NetsEasyOrderView, TemplateView):
         ).hexdigest()
         return ctx
 
+    def dispatch(self, request, *args, **kwargs):
+        self.request.pci_dss_payment_page = True
+        return super().dispatch(request, *args, **kwargs)
+
 
 @method_decorator(csrf_exempt, "dispatch")
 class NotifyView(NetsEasyOrderView, TemplateView):
