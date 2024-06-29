@@ -7,7 +7,7 @@
 {% block custom_header %}
     {{ block.super }}
     <script src="{{ checkouturl }}"></script>
-    {% compress js %}
+    {% compress js file netseasy %}
         <script type="text/javascript" src="{% static "pretix_nets_easy/pretix_nets_easy.js" %}"></script>
     {% endcompress %}
     <script type="text/plain" id="nets_easy_pid">{{ pid }}</script>
