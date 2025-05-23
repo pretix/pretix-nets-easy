@@ -10,6 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 from functools import cached_property
 from pretix.base.models import Order, OrderPayment
+from pretix.base.payment import PaymentException
 from pretix.multidomain.urlreverse import eventreverse
 
 
@@ -91,8 +92,11 @@ class PayView(NetsEasyOrderView, TemplateView):
         elif "reservedAmount" in summary and summary[
             "reservedAmount"
         ] == self.pprov._get_amount(self.payment):
-            self.pprov._charge_payment(self.payment)
-            self.order.refresh_from_db()
+            try:
+                self.pprov._charge_payment(self.payment)
+                self.order.refresh_from_db()
+            except PaymentException as e:
+                messages.error(self.request, str(e))
             return self._redirect_to_order()
         else:
             messages.error(
@@ -176,7 +180,10 @@ class NotifyView(NetsEasyOrderView, TemplateView):
                     if "reservedAmount" in summary and summary[
                         "reservedAmount"
                     ] == self.pprov._get_amount(self.payment):
-                        self.pprov._charge_payment(self.payment)
+                        try:
+                            self.pprov._charge_payment(self.payment)
+                        except PaymentException:
+                            pass
 
                 # The customers charge has been processed successfully
                 elif body.get("event") in ["payment.charge.created.v2"]:
