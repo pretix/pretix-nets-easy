@@ -1,0 +1,10 @@
+# This file is used by the pretix team internally to coordinate releases of this plugin
+[plugin]
+package = "pretix-nets-easy"
+modules = [ "pretix_nets_easy" ]
+marketplace_name = "nets-easy"
+pypi = true
+repository_servers = { origin = "github.com", gitlab = "code.rami.io" }
+tag_targets = [ "origin", "gitlab" ]
+branch_targets = [ "origin/main", "gitlab/main", "f:gitlab/pypi" ]
+
